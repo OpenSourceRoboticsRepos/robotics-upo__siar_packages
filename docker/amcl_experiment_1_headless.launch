@@ -1,0 +1,55 @@
+<!-- Headless version of localization_siar/amcl_sewer/launch/amcl_experiment_1.launch
+     (upstream master). Same amcl_node parameters; differences:
+     - no rosbag player (run_demo.sh plays the extracted subset bag), no rviz
+     - odometry: recorded wheel odometry (/odom -> TF) instead of rgbd_odom
+     - manhole detector: fake_detector.py with the hand labels (input_vector_*_v2)
+       instead of the Keras/Theano CNN on /up depth images
+     - sewer_graph_2 (referenced upstream, never committed) -> test/sewer_graph -->
+<launch>
+  <param name="use_sim_time" value="true" />
+  <arg name="detector_labels" default="$(find manhole_detector)/test/input_vector_2017-01-17-10_v2"/>
+  <arg name="gt_labels" default="$(find manhole_detector)/test/input_vector_2017-01-17-10_ground_truth"/>
+  <arg name="out_dir" default="/tmp/siar_out"/>
+  <arg name="min_particles" default="400"/>
+  <arg name="max_particles" default="500"/>
+
+  <node name="amcl_node" type="amcl_node" pkg="amcl_sewer" output="screen" required="true">
+    <param name="rate" value="10.0" />
+    <param name="base_frame_id" value="base_link" />
+    <param name="odom_frame_id" value="odom" />
+    <param name="global_frame_id" value="map" />
+    <param name="min_particles" value="$(arg min_particles)" />
+    <param name="max_particles" value="$(arg max_particles)" />
+    <param name="odom_x_mod" value="0.7" />
+    <param name="odom_y_mod" value="0.5" />
+    <param name="odom_a_mod" value="0.5" />
+    <param name="resample_interval" value="0" />
+    <param name="update_min_d" value="0.5" />
+    <param name="update_min_a" value="0.2" />
+    <param name="initial_x" value="3.0" />
+    <param name="initial_y" value="3.0" />
+    <param name="initial_a" value="0.73" />
+    <param name="initial_x_dev" value="0.5" />
+    <param name="initial_y_dev" value="0.3" />
+    <param name="initial_a_dev" value="0.2" />
+    <param name="edgeDev" value="0.6"/>
+    <param name="manholeThres" value="0.0075"/>
+    <param name="manholeDev" value="0.6" />
+    <param name="min_manhole_detected" value="2"/>
+    <param name="forkDev" value="1.2"/>
+    <param name="fork_dist" value="3.0"/>
+    <param name="sewer_graph_file" value="$(find sewer_graph)/test/sewer_graph"/>
+    <remap from="/amcl_sewer_node/initial_pose" to="/initialpose"/>
+    <param name="stats_file" value="$(arg out_dir)/stats_experiment_1.txt"/>
+    <param name="traj_file" value="$(arg out_dir)/traj_experiment_1.txt"/>
+    <param name="initialize" value="true"/>
+  </node>
+
+  <node name="detector_labels" type="fake_detector.py" pkg="manhole_detector" args="/up $(arg detector_labels)" />
+  <node name="ground_truth_laber" type="fake_detector.py" pkg="manhole_detector" args="/up $(arg gt_labels)">
+    <remap from="manhole" to="ground_truth"/>
+    <remap from="manhole_id" to="ground_truth_id"/>
+    <remap from="position" to="ground_truth_position"/>
+  </node>
+
+</launch>
