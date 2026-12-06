@@ -10,17 +10,17 @@ ros: ROS 1 Kinetic
 upstream_docker: none
 replication_files: CLAUDE.md, Dockerfile, .dockerignore, docker/fetch_bag_subset.py, docker/make_bag.py, docker/amcl_experiment_1_headless.launch, docker/eval_localization.py, docker/run_demo.sh
 base_image: ros:kinetic-ros-base-xenial
-gpu_required: no
-data: downloaded subset of the public Experiment-1 bag (12.6 GB) via HTTP range requests: /odom + /up camera image headers, ~18 MB pickle (~70 MB transferred incl. index)
+gpu_required: "no"
+data: "downloaded subset of the public Experiment-1 bag (12.6 GB) via HTTP range requests: /odom + /up camera image headers, ~18 MB pickle (~70 MB transferred incl. index)"
 demo: amcl_sewer (paper's sewer-graph particle filter, master branch) replayed on Experiment 1 (1956 s) with wheel odometry + hand-labelled manhole detections; error vs ground-truth manhole positions
 run_command: python3 docker/fetch_bag_subset.py https://robotics.upo.es/~daletei/SIAR/Dataset/2017-01-17_sewers_jan/siar_2017-01-17-10-25-40.bag /tmp/siar_data/exp1.pkl 945 1e9 5 && docker build -t osrr/robotics-upo__siar_packages:demo . && docker run --rm --name osrr_siar -e ROS_MASTER_URI=http://localhost:11470 -v /tmp/siar_data:/data osrr/robotics-upo__siar_packages:demo
 result: partial
-result_detail: Exp.1 full run, 12 manhole passages: amcl_sewer error mean 0.49 m / median 0.30 m / max 1.82 m vs odometry-only mean 43 m; RGB-D odometry and CNN manhole detector replaced by wheel odom and hand labels
+result_detail: "Exp.1 full run, 12 manhole passages: amcl_sewer error mean 0.49 m / median 0.30 m / max 1.82 m vs odometry-only mean 43 m; RGB-D odometry and CNN manhole detector replaced by wheel odom and hand labels"
 fixes: localization code only in upstream master branch (fetched @741c98f); expired ROS Kinetic apt key; missing deps arduimu_v3, libelium_waspmote_gas_node, robotics-upo/functions (newer copy replaces bundled localization_siar/functions); OpenCV3 imgcodecs include in manhole_detector; sewer_graph_2 referenced by launch never committed -> test/sewer_graph; 12.6 GB bag -> HTTP multi-range extraction of /odom and image headers; odom->base_link TF synthesized from /odom
 image_size: 2.19 GB
 build_minutes: 5
 work_minutes: 55
-date: 2026-12-06
+date: "2026-12-06"
 ---
 
 ## Summary
